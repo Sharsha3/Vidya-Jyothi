@@ -279,3 +279,5 @@ http://localhost:5000
 
 > *"Empowering young minds with knowledge, values, and skills to shape a brighter tomorrow."*
 > — **Vidya Jyothi Public School, Est. 1995**
+#   V i d y a - J y o t h i  
+ 
