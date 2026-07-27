@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% block title %}Contact Us – Vidya Jyothi Public School{% endblock %}
+
+{% block extra_head %}
+<style>
+  .page-hero { padding: 6rem 2rem 4rem; text-align: center; position: relative; overflow: hidden; }
+  .page-hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 0%, rgba(244,63,94,0.12), transparent 70%); pointer-events:none; }
+  .breadcrumb { display:inline-flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:var(--text-muted); margin-bottom:1.25rem; }
+  .breadcrumb a { color:var(--violet); text-decoration:none; }
+
+  .contact-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 3rem; align-items: start; }
+
+  /* Info Panel */
+  .info-panel { display: flex; flex-direction: column; gap: 1.25rem; }
+  .info-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 18px; padding: 1.5rem;
+    backdrop-filter: blur(20px); display: flex; gap: 1.25rem; align-items: flex-start;
+    transition: all 0.3s ease;
+  }
+  .info-card:hover { border-color: rgba(99,102,241,0.35); transform: translateX(4px); }
+  .info-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .info-card h4 { font-size: 0.85rem; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem; }
+  .info-card p, .info-card a { font-size: 0.92rem; color: white; text-decoration: none; line-height: 1.5; display: block; }
+  .info-card a:hover { color: var(--violet); }
+
+  /* Office Hours */
+  .hours-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 18px; padding: 1.5rem;
+    backdrop-filter: blur(20px);
+  }
+  .hours-card h4 { font-size: 0.85rem; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; }
+  .hours-row { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.5rem; }
+  .hours-row span:first-child { color: var(--text-muted); }
+  .hours-row span:last-child { font-weight: 600; }
+  .open { color: var(--green); }
+  .closed { color: var(--rose); }
+
+  /* Form */
+  .contact-form-wrap {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 24px; padding: 2.5rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+  }
+  .cf-title { font-family:'Playfair Display',serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .cf-sub { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 2rem; }
+  .cf-field { margin-bottom: 1.25rem; }
+  .cf-field label { display: block; font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.65); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+  .cf-field input, .cf-field select, .cf-field textarea {
+    width: 100%; background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 0.8rem 1rem;
+    color: white; font-family: 'Outfit',sans-serif; font-size: 0.92rem;
+    outline: none; transition: all 0.3s;
+    resize: vertical;
+  }
+  .cf-field input:focus, .cf-field select:focus, .cf-field textarea:focus {
+    border-color: var(--violet); background: rgba(99,102,241,0.07);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+  }
+  .cf-field input::placeholder, .cf-field textarea::placeholder { color: rgba(255,255,255,0.25); }
+  .cf-field select option { background: #0e1535; }
+  .cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .cf-submit {
+    width: 100%; padding: 0.9rem;
+    background: linear-gradient(135deg, var(--violet), var(--purple));
+    border: none; border-radius: 14px; color: white;
+    font-family: 'Outfit',sans-serif; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 8px 25px rgba(99,102,241,0.35);
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .cf-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(99,102,241,0.5); }
+  .cf-submit:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+  /* Success Message */
+  .success-msg {
+    display: none; text-align: center; padding: 2rem;
+    animation: popIn 0.5s ease;
+  }
+  .success-msg .check-icon { font-size: 4rem; margin-bottom: 1rem; animation: bounce 0.8s ease; }
+  .success-msg h3 { font-family:'Playfair Display',serif; font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .success-msg p { color: var(--text-muted); }
+  @keyframes popIn { from { opacity:0; transform:scale(0.8); } to { opacity:1; transform:scale(1); } }
+  @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+
+  /* Map placeholder */
+  .map-placeholder {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 18px; height: 220px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--text-muted); gap: 0.75rem; font-size: 0.9rem;
+    margin-top: 2rem; backdrop-filter: blur(20px);
+    position: relative; overflow: hidden;
+  }
+  .map-placeholder::before { content:''; position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='1' fill='rgba(255,255,255,0.06)'/%3E%3C/svg%3E"); }
+  .map-placeholder i { font-size: 2.5rem; color: var(--violet); }
+
+  @media (max-width: 900px) { .contact-layout { grid-template-columns: 1fr; } .cf-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="breadcrumb">
+    <a href="/">Home</a><i class="fas fa-chevron-right" style="font-size:0.65rem;"></i><span>Contact</span>
+  </div>
+  <div class="section-label">Get In Touch</div>
+  <h1 class="section-title">Contact <span>Us</span></h1>
+  <p class="section-desc" style="margin:0 auto;">We're here to help! Reach out to our friendly staff for admissions, queries, or any assistance you may need.</p>
+</div>
+
+<section style="padding: 1rem 2rem 5rem;">
+  <div class="container">
+    <div class="contact-layout">
+
+      <!-- Info -->
+      <div class="info-panel fade-up">
+        <div class="info-card">
+          <div class="info-icon" style="background:rgba(99,102,241,0.15);">📍</div>
+          <div>
+            <h4>Address</h4>
+            <p>123, School Road<br>Vidya Nagar, Bengaluru<br>Karnataka – 560 001</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon" style="background:rgba(245,158,11,0.15);">📞</div>
+          <div>
+            <h4>Phone</h4>
+            <a href="tel:+919876543210">+91 98765 43210</a>
+            <a href="tel:+918012345678">+91 80 1234 5678</a>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon" style="background:rgba(20,184,166,0.15);">📧</div>
+          <div>
+            <h4>Email</h4>
+            <a href="mailto:info@vidyajyothi.edu">info@vidyajyothi.edu</a>
+            <a href="mailto:admissions@vidyajyothi.edu">admissions@vidyajyothi.edu</a>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon" style="background:rgba(34,197,94,0.15);">🌐</div>
+          <div>
+            <h4>Website</h4>
+            <a href="#">www.vidyajyothi.edu.in</a>
+          </div>
+        </div>
+
+        <div class="hours-card">
+          <h4>🕐 Office Hours</h4>
+          <div class="hours-row"><span>Monday – Friday</span><span class="open">8:00 AM – 4:30 PM</span></div>
+          <div class="hours-row"><span>Saturday</span><span class="open">8:00 AM – 1:00 PM</span></div>
+          <div class="hours-row"><span>Sunday</span><span class="closed">Closed</span></div>
+          <div class="hours-row"><span>Public Holidays</span><span class="closed">Closed</span></div>
+        </div>
+
+        <div class="map-placeholder">
+          <i class="fas fa-map-marked-alt"></i>
+          <span>📍 Vidya Jyothi Public School</span>
+          <span style="font-size:0.78rem;">123 School Road, Bengaluru – 560 001</span>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="contact-form-wrap fade-up" id="formWrap">
+        <div class="cf-title">📬 Send Us a Message</div>
+        <div class="cf-sub">We typically respond within 1–2 business days. For urgent queries, please call us directly.</div>
+
+        <form id="contactForm" onsubmit="handleSubmit(event)">
+          <div class="cf-row">
+            <div class="cf-field">
+              <label>First Name</label>
+              <input type="text" placeholder="e.g. John" required/>
+            </div>
+            <div class="cf-field">
+              <label>Last Name</label>
+              <input type="text" placeholder="e.g. Doe" required/>
+            </div>
+          </div>
+          <div class="cf-row">
+            <div class="cf-field">
+              <label>Email Address</label>
+              <input type="email" placeholder="you@example.com" required/>
+            </div>
+            <div class="cf-field">
+              <label>Phone Number</label>
+              <input type="tel" placeholder="+91 00000 00000"/>
+            </div>
+          </div>
+          <div class="cf-field">
+            <label>Query Type</label>
+            <select required>
+              <option value="">Select a category...</option>
+              <option>Admission Enquiry</option>
+              <option>Fee & Payment</option>
+              <option>Academic Concern</option>
+              <option>Transportation</option>
+              <option>Attendance / Leave</option>
+              <option>Events & Activities</option>
+              <option>General Enquiry</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="cf-field">
+            <label>Your Message</label>
+            <textarea rows="5" placeholder="Please describe your query in detail..." required></textarea>
+          </div>
+          <button type="submit" class="cf-submit" id="cfBtn">
+            <i class="fas fa-paper-plane"></i> Send Message
+          </button>
+        </form>
+
+        <div class="success-msg" id="successMsg">
+          <div class="check-icon">✅</div>
+          <h3>Message Sent Successfully!</h3>
+          <p>Thank you for reaching out. Our team will get back to<br>you within 1–2 business days.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- DEPARTMENT CONTACTS -->
+<section style="padding: 1rem 2rem 5rem;">
+  <div class="container">
+    <div class="text-center fade-up">
+      <div class="section-label">Direct Lines</div>
+      <h2 class="section-title">Department <span>Contacts</span></h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;margin-top:2.5rem;">
+      <div class="glass-card text-center fade-up">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">🏫</div>
+        <h4 style="font-weight:700;margin-bottom:0.25rem;">Principal's Office</h4>
+        <p style="font-size:0.82rem;color:var(--text-muted);">principal@vidyajyothi.edu<br>+91 98000 00001</p>
+      </div>
+      <div class="glass-card text-center fade-up">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">📋</div>
+        <h4 style="font-weight:700;margin-bottom:0.25rem;">Admissions</h4>
+        <p style="font-size:0.82rem;color:var(--text-muted);">admissions@vidyajyothi.edu<br>+91 98000 00002</p>
+      </div>
+      <div class="glass-card text-center fade-up">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">💰</div>
+        <h4 style="font-weight:700;margin-bottom:0.25rem;">Accounts & Fees</h4>
+        <p style="font-size:0.82rem;color:var(--text-muted);">fees@vidyajyothi.edu<br>+91 98000 00003</p>
+      </div>
+      <div class="glass-card text-center fade-up">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">🚌</div>
+        <h4 style="font-weight:700;margin-bottom:0.25rem;">Transport</h4>
+        <p style="font-size:0.82rem;color:var(--text-muted);">transport@vidyajyothi.edu<br>+91 98000 00004</p>
+      </div>
+      <div class="glass-card text-center fade-up">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">🏥</div>
+        <h4 style="font-weight:700;margin-bottom:0.25rem;">Medical / Nurse</h4>
+        <p style="font-size:0.82rem;color:var(--text-muted);">health@vidyajyothi.edu<br>+91 98000 00005</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('cfBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+  btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('contactForm').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+  }, 1500);
+}
+</script>
+{% endblock %}

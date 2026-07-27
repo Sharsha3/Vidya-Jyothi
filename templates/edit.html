@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Edit Attendance – Vidya Jyothi Public School{% endblock %}
+
+{% block extra_head %}
+<style>
+  .page-hero { padding: 5rem 2rem 3rem; text-align: center; position: relative; overflow: hidden; }
+  .page-hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(245,158,11,0.15), transparent 70%); pointer-events:none; }
+  .breadcrumb { display:inline-flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:var(--text-muted); margin-bottom:1rem; }
+  .breadcrumb a { color:var(--violet); text-decoration:none; }
+
+  .form-shell {
+    max-width: 600px; margin: 0 auto;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 24px; padding: 2.5rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+  }
+  .edit-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3);
+    color: var(--gold2); border-radius: 50px;
+    padding: 0.3rem 0.9rem; font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 1rem;
+  }
+  .form-title { font-family:'Playfair Display',serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .form-sub   { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2rem; }
+  .form-divider { height: 1px; background: var(--glass-border); margin: 1.5rem 0; }
+
+  .field { margin-bottom: 1.25rem; }
+  .field label { display: block; font-size: 0.82rem; font-weight: 600; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+  .field input, .field select {
+    width: 100%; background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 0.75rem 1rem;
+    color: white; font-family: 'Outfit',sans-serif; font-size: 0.92rem;
+    outline: none; transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    -webkit-appearance: none; appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--gold); background: rgba(245,158,11,0.06);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.12);
+  }
+  .field select option { background: #0e1535; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .status-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .status-opt { display: none; }
+  .status-label {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 0.75rem; border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    cursor: pointer; font-weight: 600; font-size: 0.88rem;
+    transition: all 0.25s; color: var(--text-muted);
+  }
+  #present:checked + .status-label { background: rgba(34,197,94,0.2); border-color: rgba(34,197,94,0.4); color: #4ade80; }
+  #absent:checked  + .status-label { background: rgba(244,63,94,0.2);  border-color: rgba(244,63,94,0.4);  color: #fb7185; }
+
+  .btn-update {
+    width: 100%; padding: 0.9rem;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    border: none; border-radius: 14px; color: #1a1000;
+    font-family: 'Outfit',sans-serif; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 8px 25px rgba(245,158,11,0.35);
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .btn-update:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(245,158,11,0.5); }
+
+  .form-footer { margin-top: 1.25rem; text-align: center; }
+  .form-footer a { color: var(--violet); text-decoration: none; font-size: 0.88rem; font-weight: 500; }
+
+  @media (max-width: 500px) { .field-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="breadcrumb">
+    <a href="/">Home</a><i class="fas fa-chevron-right" style="font-size:0.65rem;"></i>
+    <a href="/list">Attendance</a><i class="fas fa-chevron-right" style="font-size:0.65rem;"></i>
+    <span>Edit Record</span>
+  </div>
+  <div class="section-label">Attendance Management</div>
+  <h1 class="section-title">Edit <span>Record</span></h1>
+</div>
+
+<section style="padding: 0.5rem 2rem 5rem;">
+  <div class="form-shell fade-up">
+    <div class="edit-badge"><i class="fas fa-pen"></i> Editing Existing Record</div>
+    <div class="form-title">✏️ Update Attendance Entry</div>
+    <div class="form-sub">Modify the fields below and click Update to save changes for <strong>{{ student.name }}</strong>.</div>
+
+    <form method="POST" id="editForm">
+      <div class="field-row">
+        <div class="field">
+          <label>Student ID</label>
+          <input type="text" name="student_id" value="{{ student.student_id }}" required/>
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" name="date" value="{{ student.date }}" required/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" name="name" value="{{ student.name }}" required/>
+      </div>
+
+      <div class="field">
+        <label>Class &amp; Section</label>
+        <input type="text" name="class" value="{{ student.class }}" required/>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="field">
+        <label>Attendance Status</label>
+        <div class="status-toggle">
+          <input type="radio" name="status" value="Present" class="status-opt" id="present"
+            {% if student.status == 'Present' %}checked{% endif %}/>
+          <label for="present" class="status-label"><i class="fas fa-check-circle"></i> Present</label>
+          <input type="radio" name="status" value="Absent" class="status-opt" id="absent"
+            {% if student.status == 'Absent' %}checked{% endif %}/>
+          <label for="absent"  class="status-label"><i class="fas fa-times-circle"></i> Absent</label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-update" id="updateBtn">
+        <i class="fas fa-save"></i> Update Attendance Record
+      </button>
+    </form>
+
+    <div class="form-footer">
+      <a href="/list"><i class="fas fa-arrow-left"></i> Back to Attendance List</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('editForm').addEventListener('submit', function(){
+  const btn = document.getElementById('updateBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

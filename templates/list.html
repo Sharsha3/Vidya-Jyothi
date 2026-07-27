@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Attendance – Vidya Jyothi Public School{% endblock %}
+
+{% block extra_head %}
+<style>
+  .page-hero { padding: 6rem 2rem 4rem; text-align: center; position: relative; overflow: hidden; }
+  .page-hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 0%, rgba(34,197,94,0.13), transparent 70%); pointer-events:none; }
+  .breadcrumb { display:inline-flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:var(--text-muted); margin-bottom:1.25rem; }
+  .breadcrumb a { color:var(--violet); text-decoration:none; }
+
+  /* Stats row */
+  .att-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:2rem; }
+  .att-stat {
+    background:var(--glass); border:1px solid var(--glass-border);
+    border-radius:16px; padding:1.25rem; text-align:center; backdrop-filter:blur(20px);
+    transition: all 0.3s;
+  }
+  .att-stat:hover { border-color:rgba(99,102,241,0.35); transform:translateY(-2px); }
+  .att-stat .num { font-size:1.8rem; font-weight:800; margin-bottom:0.15rem; }
+  .att-stat p { font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; }
+
+  /* Table */
+  .table-wrap { overflow-x:auto; border-radius:18px; border:1px solid var(--glass-border); }
+  .att-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+  .att-table thead th {
+    background:rgba(99,102,241,0.15);
+    padding:1rem 1.25rem;
+    text-align:left; font-weight:700; color:rgba(255,255,255,0.9);
+    border-bottom:1px solid var(--glass-border);
+    white-space:nowrap;
+    position:sticky; top:0; backdrop-filter:blur(10px);
+  }
+  .att-table thead th:first-child { border-radius:18px 0 0 0; }
+  .att-table thead th:last-child  { border-radius:0 18px 0 0; text-align:center; }
+  .att-table tbody tr { border-bottom:1px solid rgba(255,255,255,0.05); transition:background 0.2s; }
+  .att-table tbody tr:last-child { border-bottom:none; }
+  .att-table tbody tr:hover { background:rgba(99,102,241,0.07); }
+  .att-table td { padding:0.9rem 1.25rem; color:rgba(255,255,255,0.85); vertical-align:middle; }
+  .att-table td:last-child { text-align:center; }
+
+  /* Avatar cell */
+  .td-student { display:flex; align-items:center; gap:0.75rem; }
+  .td-av { width:36px; height:36px; border-radius:10px; background:rgba(99,102,241,0.2); display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+  .td-name { font-weight:600; font-size:0.9rem; }
+  .td-id   { font-size:0.75rem; color:var(--text-muted); }
+
+  /* Action buttons */
+  .action-btns { display:flex; gap:0.4rem; justify-content:center; }
+  .act-btn { width:30px; height:30px; border-radius:8px; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.8rem; transition:all 0.2s; text-decoration:none; }
+  .act-edit   { background:rgba(34,197,94,0.15);   color:#4ade80; }
+  .act-delete { background:rgba(244,63,94,0.15);   color:#fb7185; }
+  .act-edit:hover   { background:rgba(34,197,94,0.3);   transform:scale(1.1); }
+  .act-delete:hover { background:rgba(244,63,94,0.3);   transform:scale(1.1); }
+
+  /* Empty state */
+  .empty-state { text-align:center; padding:4rem 1rem; color:var(--text-muted); }
+  .empty-state i { font-size:3rem; margin-bottom:1rem; opacity:0.3; }
+
+  /* Search */
+  .att-toolbar {
+    display:flex; gap:1rem; align-items:center; flex-wrap:wrap;
+    background:var(--glass); border:1px solid var(--glass-border);
+    border-radius:16px; padding:1.25rem 1.5rem; margin-bottom:1.5rem;
+    backdrop-filter:blur(20px);
+  }
+  .att-search { flex:1; min-width:180px; position:relative; }
+  .att-search input {
+    width:100%; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);
+    border-radius:10px; padding:0.55rem 1rem 0.55rem 2.5rem;
+    color:white; font-family:'Outfit',sans-serif; font-size:0.86rem;
+    outline:none; transition:border-color 0.25s;
+  }
+  .att-search input:focus { border-color:var(--violet); }
+  .att-search input::placeholder { color:var(--text-muted); }
+  .att-search i { position:absolute; left:0.8rem; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.8rem; }
+  .att-filter {
+    background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);
+    border-radius:10px; padding:0.55rem 1rem; color:white;
+    font-family:'Outfit',sans-serif; font-size:0.85rem; cursor:pointer; outline:none;
+  }
+  .att-filter option { background:#0e1535; }
+  .record-count { font-size:0.82rem; color:var(--text-muted); margin-left:auto; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="breadcrumb">
+    <a href="/">Home</a><i class="fas fa-chevron-right" style="font-size:0.65rem;"></i><span>Attendance</span>
+  </div>
+  <div class="section-label">Management</div>
+  <h1 class="section-title">Attendance <span>Records</span></h1>
+  <p class="section-desc" style="margin:0 auto;">Track, manage, and analyze student attendance with precision.</p>
+</div>
+
+<section style="padding: 1rem 2rem 5rem;">
+  <div class="container">
+
+    <!-- Stats -->
+    <div class="att-stats fade-up">
+      <div class="att-stat"><div class="num" style="color:var(--green);">{{ students|list|selectattr('status','equalto','Present')|list|length }}</div><p>Present Today</p></div>
+      <div class="att-stat"><div class="num" style="color:var(--rose);">{{ students|list|selectattr('status','equalto','Absent')|list|length }}</div><p>Absent Today</p></div>
+      <div class="att-stat"><div class="num" style="color:var(--violet);">{{ students|list|length }}</div><p>Total Records</p></div>
+      <div class="att-stat"><div class="num" style="color:var(--gold2);">2024-25</div><p>Academic Year</p></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="att-toolbar fade-up">
+      <div class="att-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="attSearch" placeholder="Search name, ID, class..." oninput="filterTable()"/>
+      </div>
+      <select class="att-filter" id="statusFilter" onchange="filterTable()">
+        <option value="">All Status</option>
+        <option>Present</option><option>Absent</option>
+      </select>
+      <a href="/add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Record</a>
+      <div class="record-count" id="recCount"></div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap fade-up">
+      {% if students|list|length > 0 %}
+      <table class="att-table" id="attTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Class</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="attBody">
+          {% for s in students %}
+          <tr data-search="{{ s.name|lower }} {{ s.student_id|lower }} {{ s.class|lower }}" data-status="{{ s.status }}">
+            <td style="color:var(--text-muted);font-size:0.8rem;">{{ loop.index }}</td>
+            <td>
+              <div class="td-student">
+                <div class="td-av">{{ '👧' if loop.index % 2 == 0 else '👦' }}</div>
+                <div>
+                  <div class="td-name">{{ s.name }}</div>
+                  <div class="td-id">{{ s.student_id }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ s.class }}</td>
+            <td>{{ s.date }}</td>
+            <td>
+              {% if s.status == "Present" %}
+                <span class="badge badge-present"><i class="fas fa-check-circle"></i> Present</span>
+              {% else %}
+                <span class="badge badge-absent"><i class="fas fa-times-circle"></i> Absent</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="action-btns">
+                <a href="/edit/{{ s._id|string }}" class="act-btn act-edit" title="Edit"><i class="fas fa-pen"></i></a>
+                <a href="/delete/{{ s._id|string }}" class="act-btn act-delete" title="Delete"
+                   onclick="return confirm('Delete this record?')"><i class="fas fa-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-clipboard-list"></i>
+        <h3>No Attendance Records Found</h3>
+        <p style="margin: 0.5rem 0 1.5rem;">Start by adding attendance records for your students.</p>
+        <a href="/add" class="btn btn-primary"><i class="fas fa-plus"></i> Add First Record</a>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function filterTable(){
+  const q  = document.getElementById('attSearch').value.toLowerCase();
+  const st = document.getElementById('statusFilter').value;
+  const rows = document.querySelectorAll('#attBody tr');
+  let visible = 0;
+  rows.forEach(r => {
+    const matchQ  = !q  || r.dataset.search.includes(q);
+    const matchSt = !st || r.dataset.status === st;
+    r.style.display = matchQ && matchSt ? '' : 'none';
+    if(matchQ && matchSt) visible++;
+  });
+  const rc = document.getElementById('recCount');
+  if(rc) rc.textContent = `${visible} record${visible!==1?'s':''}`;
+}
+// init count
+window.addEventListener('DOMContentLoaded', () => filterTable());
+</script>
+{% endblock %}

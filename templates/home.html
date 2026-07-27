@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+
+{% block title %}Home – Vidya Jyothi Public School{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ─── HERO ─── */
+  .hero {
+    min-height: calc(100vh - 72px);
+    display: flex; align-items: center;
+    padding: 3rem 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg-anim {
+    position: absolute; inset: 0; pointer-events: none;
+    overflow: hidden;
+  }
+  .hero-orb {
+    position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.35;
+    animation: orbPulse 6s ease-in-out infinite alternate;
+  }
+  .orb-a { width: 500px; height: 500px; background: var(--violet); top: -150px; right: -100px; animation-delay: 0s; }
+  .orb-b { width: 400px; height: 400px; background: var(--purple); bottom: -100px; left: -100px; animation-delay: 2s; }
+  .orb-c { width: 250px; height: 250px; background: var(--gold); top: 40%; left: 40%; animation-delay: 4s; opacity: 0.15; }
+  @keyframes orbPulse { from { transform: scale(1) ; } to { transform: scale(1.2); } }
+
+  /* floating particles */
+  .particle {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    animation: floatP linear infinite;
+  }
+  @keyframes floatP { 0% { transform: translateY(100vh) scale(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-100px) scale(1); opacity: 0; } }
+
+  .hero-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; width: 100%; position: relative; z-index: 1; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(99,102,241,0.15);
+    border: 1px solid rgba(99,102,241,0.3);
+    color: var(--violet); border-radius: 50px;
+    padding: 0.4rem 1rem; font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeInDown 0.8s ease 0.2s both;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.2rem);
+    font-weight: 700; line-height: 1.1;
+    margin-bottom: 1.5rem;
+    animation: fadeInDown 0.8s ease 0.4s both;
+  }
+  .hero-title .gradient-text {
+    background: linear-gradient(135deg, var(--violet), var(--gold2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-desc {
+    color: var(--text-muted); font-size: 1.1rem; line-height: 1.8;
+    margin-bottom: 2.5rem; max-width: 520px;
+    animation: fadeInDown 0.8s ease 0.6s both;
+  }
+  .hero-btns {
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    animation: fadeInDown 0.8s ease 0.8s both;
+  }
+  .hero-stats {
+    display: flex; gap: 2rem; margin-top: 3rem;
+    animation: fadeInDown 0.8s ease 1s both;
+  }
+  .hero-stat h3 { font-size: 2rem; font-weight: 800; color: var(--violet); }
+  .hero-stat p { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* right visual */
+  .hero-visual { display: flex; flex-direction: column; gap: 1rem; animation: fadeInRight 0.8s ease 0.4s both; }
+  .hero-card-big {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px; padding: 2rem;
+    backdrop-filter: blur(20px);
+    position: relative; overflow: hidden;
+  }
+  .hero-card-big::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--violet), var(--gold));
+  }
+  .hero-cards-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .hero-mini-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 1.25rem;
+    backdrop-filter: blur(20px);
+  }
+  .mini-icon { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .mini-label { font-size: 0.8rem; color: var(--text-muted); }
+  .mini-value { font-size: 1.3rem; font-weight: 700; }
+
+  /* announcements ticker */
+  .announce-bar {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 12px; padding: 0.75rem 1.25rem;
+    display: flex; align-items: center; gap: 1rem;
+    overflow: hidden;
+  }
+  .announce-tag { background: var(--gold); color: #1a1000; font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 6px; flex-shrink: 0; letter-spacing: 1px; text-transform: uppercase; }
+  .announce-text { font-size: 0.88rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: tickerScroll 20s linear infinite; }
+  @keyframes tickerScroll { 0% { transform:translateX(0); } 50% { transform:translateX(-40%); } 100% { transform:translateX(0); } }
+
+  @keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeInRight { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+
+  /* ─── WHY US ─── */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .feature-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 2rem;
+    backdrop-filter: blur(20px);
+    transition: all 0.35s ease;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::after { content: ''; position: absolute; inset: 0; border-radius: 20px; opacity: 0; background: radial-gradient(circle at 50% 50%, rgba(99,102,241,0.1), transparent 70%); transition: opacity 0.35s; }
+  .feature-card:hover::after { opacity: 1; }
+  .feature-card:hover { transform: translateY(-6px); border-color: rgba(99,102,241,0.35); box-shadow: 0 20px 60px rgba(99,102,241,0.15); }
+  .feature-icon {
+    width: 56px; height: 56px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 1.25rem;
+  }
+  .feature-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.6rem; }
+  .feature-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ─── EVENTS ─── */
+  .events-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .event-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 20px; overflow: hidden;
+    transition: all 0.35s ease;
+  }
+  .event-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(99,102,241,0.18); border-color: rgba(99,102,241,0.3); }
+  .event-header { padding: 1.5rem; display: flex; gap: 1rem; align-items: flex-start; }
+  .event-date { text-align: center; background: linear-gradient(135deg, var(--violet), var(--purple)); border-radius: 12px; padding: 0.5rem 0.9rem; flex-shrink: 0; }
+  .event-date .day { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+  .event-date .month { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; }
+  .event-body h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .event-body p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+  .event-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--glass-border); display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--text-muted); }
+
+  /* ─── SUBJECT STRIP ─── */
+  .subjects-strip { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
+  .subject-pill {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
+    border-radius: 50px; padding: 0.5rem 1.2rem;
+    font-size: 0.85rem; font-weight: 600;
+    display: flex; align-items: center; gap: 0.5rem;
+    transition: all 0.25s;
+    cursor: default;
+  }
+  .subject-pill:hover { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.4); color: var(--violet); transform: translateY(-2px); }
+
+  /* ─── CTA BANNER ─── */
+  .cta-banner {
+    background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 28px; padding: 4rem 3rem;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .cta-banner::before {
+    content: ''; position: absolute;
+    width: 300px; height: 300px; border-radius: 50%;
+    filter: blur(80px); opacity: 0.3;
+    background: var(--violet); top: -100px; right: -50px;
+    animation: orbPulse 4s ease-in-out infinite alternate;
+  }
+  .cta-banner h2 { font-family:'Playfair Display',serif; font-size: clamp(1.8rem, 3vw, 2.5rem); margin-bottom: 1rem; position: relative; z-index: 1; }
+  .cta-banner p { color: var(--text-muted); max-width: 500px; margin: 0 auto 2rem; position: relative; z-index: 1; }
+  .cta-banner .btns { position: relative; z-index: 1; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-visual { display: none; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-anim">
+    <div class="hero-orb orb-a"></div>
+    <div class="hero-orb orb-b"></div>
+    <div class="hero-orb orb-c"></div>
+    <!-- Particles -->
+    <script>
+      (function(){
+        const c = document.currentScript.parentElement;
+        for(let i=0;i<20;i++){
+          const p = document.createElement('div');
+          const s = Math.random()*12+4;
+          p.className='particle';
+          p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*15}s;`;
+          c.appendChild(p);
+        }
+      })();
+    </script>
+  </div>
+
+  <div class="hero-inner">
+    <!-- Left -->
+    <div>
+      <div class="hero-badge"><i class="fas fa-star"></i> #1 Ranked School in the District</div>
+      <h1 class="hero-title">
+        Shaping <span class="gradient-text">Future Leaders</span><br>
+        Since 1995
+      </h1>
+      <p class="hero-desc">
+        Welcome to Vidya Jyothi Public School — where tradition meets innovation. We nurture academic brilliance, moral character, and creative spirit in every student.
+      </p>
+      <div class="hero-btns">
+        <a href="/about" class="btn btn-primary"><i class="fas fa-compass"></i> Explore School</a>
+        <a href="/students" class="btn btn-outline"><i class="fas fa-users"></i> Meet Students</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><h3>28+</h3><p>Years of Excellence</p></div>
+        <div class="hero-stat"><h3 id="stat-students">1200+</h3><p>Students Enrolled</p></div>
+        <div class="hero-stat"><h3>98%</h3><p>Pass Rate</p></div>
+        <div class="hero-stat"><h3>85+</h3><p>Qualified Staff</p></div>
+      </div>
+    </div>
+
+    <!-- Right visual -->
+    <div class="hero-visual">
+      <div class="announce-bar">
+        <span class="announce-tag">LIVE</span>
+        <span class="announce-text">📢 Annual Day Celebration – March 20, 2025 &nbsp;|&nbsp; 🏆 Science Fair Results Announced &nbsp;|&nbsp; 📝 Admission forms now open for 2025-26 &nbsp;|&nbsp; 🎉 Congratulations to Class 10 Toppers!</span>
+      </div>
+      <div class="hero-card-big">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+          <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--violet),var(--purple));display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🎓</div>
+          <div>
+            <div style="font-weight:700;font-size:1rem;">Today's Snapshot</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Academic Year 2024–25</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div style="text-center">
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">ATTENDANCE TODAY</div>
+            <div style="font-size:1.8rem;font-weight:800;color:var(--green);">94.2%</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">CLASSES RUNNING</div>
+            <div style="font-size:1.8rem;font-weight:800;color:var(--violet);">42/44</div>
+          </div>
+        </div>
+        <!-- Progress bar -->
+        <div style="margin-top:1.25rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;"><span>Term Progress</span><span>68%</span></div>
+          <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
+            <div style="width:68%;height:100%;background:linear-gradient(90deg,var(--violet),var(--gold));border-radius:4px;animation:progressAnim 1.5s ease 0.5s both;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-cards-row">
+        <div class="hero-mini-card">
+          <div class="mini-icon">📚</div>
+          <div class="mini-label">Subjects Offered</div>
+          <div class="mini-value">30+</div>
+        </div>
+        <div class="hero-mini-card">
+          <div class="mini-icon">🏆</div>
+          <div class="mini-label">Awards Won</div>
+          <div class="mini-value">150+</div>
+        </div>
+        <div class="hero-mini-card">
+          <div class="mini-icon">🌐</div>
+          <div class="mini-label">Language Programs</div>
+          <div class="mini-value">5</div>
+        </div>
+        <div class="hero-mini-card">
+          <div class="mini-icon">🔬</div>
+          <div class="mini-label">Labs & Studios</div>
+          <div class="mini-value">12</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section style="padding:5rem 2rem;">
+  <div class="container">
+    <div class="text-center fade-up">
+      <div class="section-label">Why Choose Us</div>
+      <h2 class="section-title">A School That <span>Cares</span></h2>
+      <p class="section-desc">We believe every child deserves world-class education in a nurturing environment that fosters curiosity, courage, and creativity.</p>
+    </div>
+    <div class="features-grid">
+      <div class="glass-card feature-card fade-up">
+        <div class="feature-icon" style="background:rgba(99,102,241,0.15);">🏫</div>
+        <h3>Modern Infrastructure</h3>
+        <p>State-of-the-art classrooms, smart boards, science & computer labs, library, sports complex, and auditorium.</p>
+      </div>
+      <div class="glass-card feature-card fade-up">
+        <div class="feature-icon" style="background:rgba(245,158,11,0.15);">👨‍🏫</div>
+        <h3>Expert Faculty</h3>
+        <p>Our 85+ qualified and experienced teachers are passionate about nurturing each student's unique potential.</p>
+      </div>
+      <div class="glass-card feature-card fade-up">
+        <div class="feature-icon" style="background:rgba(20,184,166,0.15);">🏅</div>
+        <h3>Co-Curricular Activities</h3>
+        <p>Sports, arts, music, dance, robotics, debate — we offer a holistic education beyond academic textbooks.</p>
+      </div>
+      <div class="glass-card feature-card fade-up">
+        <div class="feature-icon" style="background:rgba(244,63,94,0.15);">🔒</div>
+        <h3>Safe & Secure Campus</h3>
+        <p>CCTV surveillance, secured entry, trained staff, and transport facilities ensure student safety at all times.</p>
+      </div>
+      <div class="glass-card feature-card fade-up">
+        <div class="feature-icon" style="background:rgba(139,92,246,0.15);">💻</div>
+        <h3>Digital Learning</h3>
+        <p>Interactive curriculum, online resources, coding programs, and digital labs prepare students for the future.</p>
+      </div>
+      <div class="glass-card feature-card fade-up">
+        <div class="feature-icon" style="background:rgba(34,197,94,0.15);">🌱</div>
+        <h3>Value-Based Education</h3>
+        <p>We instill integrity, empathy, and leadership through our structured character development program.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUBJECTS -->
+<section style="padding:3rem 2rem;">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Curriculum</div>
+      <h2 class="section-title" style="margin-bottom:0.5rem;">What We <span>Teach</span></h2>
+      <p class="section-desc">Our CBSE-affiliated curriculum covers key subjects with specializations.</p>
+    </div>
+    <div class="subjects-strip fade-up">
+      <div class="subject-pill">📐 Mathematics</div>
+      <div class="subject-pill">🔬 Science</div>
+      <div class="subject-pill">📝 English Literature</div>
+      <div class="subject-pill">🗺 Social Studies</div>
+      <div class="subject-pill">💻 Computer Science</div>
+      <div class="subject-pill">🎨 Fine Arts</div>
+      <div class="subject-pill">🎵 Music</div>
+      <div class="subject-pill">⚽ Physical Education</div>
+      <div class="subject-pill">🌍 Environmental Studies</div>
+      <div class="subject-pill">📊 Economics</div>
+      <div class="subject-pill">🏛 History & Civics</div>
+      <div class="subject-pill">🤖 Robotics & AI</div>
+    </div>
+  </div>
+</section>
+
+<!-- UPCOMING EVENTS -->
+<section style="padding: 5rem 2rem;">
+  <div class="container">
+    <div class="text-center fade-up">
+      <div class="section-label">School Events</div>
+      <h2 class="section-title">Upcoming <span>Events</span></h2>
+      <p class="section-desc">Stay updated with the latest happenings at Vidya Jyothi Public School.</p>
+    </div>
+    <div class="events-grid">
+      <div class="event-card fade-up">
+        <div class="event-header">
+          <div class="event-date"><div class="day">20</div><div class="month">Mar</div></div>
+          <div class="event-body">
+            <h4>Annual Day Celebration 2025</h4>
+            <p>Cultural performances, prize distribution, and parent-teacher meet. Students from all classes participate.</p>
+          </div>
+        </div>
+        <div class="event-footer"><i class="fas fa-clock"></i> 10:00 AM &nbsp;|&nbsp; <i class="fas fa-map-marker-alt"></i> School Auditorium</div>
+      </div>
+      <div class="event-card fade-up">
+        <div class="event-header">
+          <div class="event-date" style="background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1000;"><div class="day">25</div><div class="month">Mar</div></div>
+          <div class="event-body">
+            <h4>Inter-School Science Olympiad</h4>
+            <p>National-level science competition for classes 6–10. Register your team by March 15.</p>
+          </div>
+        </div>
+        <div class="event-footer"><i class="fas fa-clock"></i> 9:00 AM &nbsp;|&nbsp; <i class="fas fa-map-marker-alt"></i> Science Block</div>
+      </div>
+      <div class="event-card fade-up">
+        <div class="event-header">
+          <div class="event-date" style="background:linear-gradient(135deg,var(--teal),#0d9488);"><div class="day">01</div><div class="month">Apr</div></div>
+          <div class="event-body">
+            <h4>Sports Meet 2025</h4>
+            <p>Athletic competitions, team sports, and friendly matches between houses. Parents are welcome!</p>
+          </div>
+        </div>
+        <div class="event-footer"><i class="fas fa-clock"></i> 8:00 AM &nbsp;|&nbsp; <i class="fas fa-map-marker-alt"></i> Sports Ground</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section style="padding:2rem 2rem 5rem;">
+  <div class="container">
+    <div class="cta-banner fade-up">
+      <div class="section-label" style="margin-bottom:1rem;">Admissions Open</div>
+      <h2>Start Your Journey With Us<br><span style="color:var(--gold2);">Today!</span></h2>
+      <p>Enroll your child for the Academic Year 2025–26. Limited seats available. Applications close April 30, 2025.</p>
+      <div class="btns">
+        <a href="/contact" class="btn btn-gold"><i class="fas fa-paper-plane"></i> Apply Now</a>
+        <a href="/about" class="btn btn-outline"><i class="fas fa-info-circle"></i> Learn More</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+  @keyframes progressAnim { from { width:0%; } to { width:68%; } }
+</style>
+{% endblock %}

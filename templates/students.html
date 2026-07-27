@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% block title %}Students – Vidya Jyothi Public School{% endblock %}
+
+{% block extra_head %}
+<style>
+  .page-hero { padding: 6rem 2rem 4rem; text-align: center; position: relative; overflow: hidden; }
+  .page-hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 0%, rgba(20,184,166,0.15), transparent 70%); pointer-events:none; }
+  .breadcrumb { display:inline-flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:var(--text-muted); margin-bottom:1.25rem; }
+  .breadcrumb a { color:var(--violet); text-decoration:none; }
+
+  /* Search & Filter Bar */
+  .filter-bar {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 18px; padding: 1.5rem 2rem;
+    backdrop-filter: blur(20px); margin-bottom: 2rem;
+    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+  }
+  .search-wrap { flex: 1; min-width: 200px; position: relative; }
+  .search-wrap input {
+    width: 100%; background: rgba(255,255,255,0.06);
+    border: 1px solid var(--glass-border); border-radius: 12px;
+    padding: 0.65rem 1rem 0.65rem 2.75rem;
+    color: white; font-family: 'Outfit',sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.25s;
+  }
+  .search-wrap input:focus { border-color: var(--violet); background: rgba(99,102,241,0.07); }
+  .search-wrap input::placeholder { color: var(--text-muted); }
+  .search-wrap i { position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.85rem; }
+  .filter-select {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 0.65rem 1rem;
+    color: white; font-family: 'Outfit',sans-serif; font-size: 0.88rem; cursor: pointer; outline: none;
+    transition: border-color 0.25s;
+  }
+  .filter-select:focus { border-color: var(--violet); }
+  .filter-select option { background: #0e1535; }
+  .results-count { font-size: 0.85rem; color: var(--text-muted); margin-left: auto; white-space: nowrap; }
+
+  /* Student Cards Grid */
+  .students-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+  .student-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 22px; overflow: hidden;
+    backdrop-filter: blur(20px); transition: all 0.35s ease;
+    position: relative;
+  }
+  .student-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.35); }
+  .card-header { padding: 1.5rem 1.5rem 1rem; display: flex; align-items: center; gap: 1rem; }
+  .student-avatar {
+    width: 60px; height: 60px; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; flex-shrink: 0;
+    border: 2px solid rgba(99,102,241,0.3);
+  }
+  .student-info h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .student-info .sid { font-size: 0.75rem; color: var(--violet); font-weight: 600; letter-spacing: 0.5px; }
+  .card-divider { height: 1px; background: var(--glass-border); margin: 0; }
+  .card-details { padding: 1rem 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .detail-item .label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.2rem; }
+  .detail-item .value { font-size: 0.88rem; font-weight: 600; }
+  .card-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; }
+  .rank-badge { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #1a1000; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 6px; }
+  .attend-pill { font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.7rem; border-radius: 50px; }
+  .attend-high { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+  .attend-med  { background: rgba(245,158,11,0.15); color: var(--gold2); border: 1px solid rgba(245,158,11,0.3); }
+  .attend-low  { background: rgba(244,63,94,0.15); color: #fb7185; border: 1px solid rgba(244,63,94,0.3); }
+
+  /* Top Performers strip */
+  .toppers-strip { display: flex; gap: 1.5rem; overflow-x: auto; padding-bottom: 1rem; }
+  .toppers-strip::-webkit-scrollbar { height: 4px; }
+  .toppers-strip::-webkit-scrollbar-thumb { background: var(--violet); border-radius: 2px; }
+  .topper-card {
+    background: var(--glass); border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 18px; padding: 1.5rem 1.25rem;
+    text-align: center; min-width: 170px; flex-shrink: 0;
+    backdrop-filter: blur(20px); transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .topper-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg, rgba(245,158,11,0.07), transparent); }
+  .topper-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(245,158,11,0.2); }
+  .topper-rank { position: absolute; top: 0.75rem; right: 0.75rem; width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; }
+  .rank1 { background: var(--gold); color: #1a1000; }
+  .rank2 { background: #9ca3af; color: #1a1000; }
+  .rank3 { background: #c2845a; color: white; }
+  .topper-avatar { font-size: 2rem; margin-bottom: 0.75rem; }
+  .topper-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .topper-card .class-tag { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+  .topper-card .score { font-size: 1.2rem; font-weight: 800; color: var(--gold2); }
+
+  /* No results */
+  .no-results { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
+  .no-results i { font-size: 3rem; margin-bottom: 1rem; color: rgba(255,255,255,0.15); }
+
+  /* House colors */
+  .house-phoenix { background: rgba(244,63,94,0.12); }
+  .house-eagle   { background: rgba(99,102,241,0.12); }
+  .house-lion    { background: rgba(245,158,11,0.12); }
+  .house-lotus   { background: rgba(20,184,166,0.12); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-hero">
+  <div class="breadcrumb">
+    <a href="/">Home</a><i class="fas fa-chevron-right" style="font-size:0.65rem;"></i><span>Students</span>
+  </div>
+  <div class="section-label">Student Directory</div>
+  <h1 class="section-title">Our <span>Students</span></h1>
+  <p class="section-desc" style="margin:0 auto;">Meet the bright minds of Vidya Jyothi — from passionate learners to award-winning achievers.</p>
+</div>
+
+<!-- TOP PERFORMERS -->
+<section style="padding: 1rem 2rem 4rem;">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Hall of Fame</div>
+      <h2 class="section-title">Top <span>Performers</span></h2>
+      <p class="section-desc" style="margin-bottom:1.5rem;">Our academic champions of the year 2024–25.</p>
+    </div>
+    <div class="toppers-strip fade-up">
+      <div class="topper-card">
+        <span class="topper-rank rank1">🥇</span>
+        <div class="topper-avatar">👧</div>
+        <h4>Ananya Krishnan</h4>
+        <div class="class-tag">Class 10 – A</div>
+        <div class="score">98.6%</div>
+      </div>
+      <div class="topper-card">
+        <span class="topper-rank rank2">🥈</span>
+        <div class="topper-avatar">👦</div>
+        <h4>Rajan Verma</h4>
+        <div class="class-tag">Class 12 – Sci</div>
+        <div class="score">97.2%</div>
+      </div>
+      <div class="topper-card">
+        <span class="topper-rank rank3">🥉</span>
+        <div class="topper-avatar">👧</div>
+        <h4>Meera Sharma</h4>
+        <div class="class-tag">Class 9 – B</div>
+        <div class="score">96.8%</div>
+      </div>
+      <div class="topper-card">
+        <span class="topper-rank" style="background:rgba(139,92,246,0.3);color:white;">4</span>
+        <div class="topper-avatar">👦</div>
+        <h4>Aarav Patel</h4>
+        <div class="class-tag">Class 11 – Sci</div>
+        <div class="score">95.4%</div>
+      </div>
+      <div class="topper-card">
+        <span class="topper-rank" style="background:rgba(20,184,166,0.3);color:white;">5</span>
+        <div class="topper-avatar">👧</div>
+        <h4>Kavya Reddy</h4>
+        <div class="class-tag">Class 8 – A</div>
+        <div class="score">94.9%</div>
+      </div>
+      <div class="topper-card">
+        <span class="topper-rank" style="background:rgba(244,63,94,0.3);color:white;">6</span>
+        <div class="topper-avatar">👦</div>
+        <h4>Dev Nair</h4>
+        <div class="class-tag">Class 12 – Com</div>
+        <div class="score">94.1%</div>
+      </div>
+      <div class="topper-card">
+        <span class="topper-rank" style="background:rgba(99,102,241,0.3);color:white;">7</span>
+        <div class="topper-avatar">👧</div>
+        <h4>Ishita Gupta</h4>
+        <div class="class-tag">Class 10 – B</div>
+        <div class="score">93.7%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STUDENT DIRECTORY -->
+<section style="padding: 1rem 2rem 5rem;">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Full Directory</div>
+      <h2 class="section-title">Student <span>Records</span></h2>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar fade-up">
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search by name or ID..." oninput="filterStudents()"/>
+      </div>
+      <select class="filter-select" id="classFilter" onchange="filterStudents()">
+        <option value="">All Classes</option>
+        <option>Class 6</option><option>Class 7</option><option>Class 8</option>
+        <option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option>
+      </select>
+      <select class="filter-select" id="houseFilter" onchange="filterStudents()">
+        <option value="">All Houses</option>
+        <option>Phoenix</option><option>Eagle</option><option>Lion</option><option>Lotus</option>
+      </select>
+      <div class="results-count" id="resultsCount">Showing 20 students</div>
+    </div>
+
+    <!-- Cards -->
+    <div class="students-grid" id="studentGrid">
+      <!-- Pre-populated student data -->
+    </div>
+    <div class="no-results" id="noResults" style="display:none;">
+      <i class="fas fa-user-slash"></i>
+      <p>No students found matching your search.</p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const STUDENTS = [
+  { id:"STU001", name:"Ananya Krishnan", cls:"Class 10 – A", house:"Phoenix", score:"98.6%", attend:97, gender:"F", dob:"2009-03-12", guardian:"Krishnan R.", phone:"9876543210" },
+  { id:"STU002", name:"Rajan Verma",    cls:"Class 12 – Science", house:"Eagle", score:"97.2%", attend:95, gender:"M", dob:"2007-07-22", guardian:"Verma S.", phone:"9876543211" },
+  { id:"STU003", name:"Meera Sharma",   cls:"Class 9 – B",  house:"Lion",   score:"96.8%", attend:92, gender:"F", dob:"2010-01-05", guardian:"Sharma A.", phone:"9876543212" },
+  { id:"STU004", name:"Aarav Patel",    cls:"Class 11 – Science", house:"Lotus",  score:"95.4%", attend:98, gender:"M", dob:"2008-11-18", guardian:"Patel D.", phone:"9876543213" },
+  { id:"STU005", name:"Kavya Reddy",    cls:"Class 8 – A",  house:"Phoenix", score:"94.9%", attend:91, gender:"F", dob:"2011-06-30", guardian:"Reddy M.", phone:"9876543214" },
+  { id:"STU006", name:"Dev Nair",       cls:"Class 12 – Commerce", house:"Eagle", score:"94.1%", attend:96, gender:"M", dob:"2007-09-14", guardian:"Nair P.", phone:"9876543215" },
+  { id:"STU007", name:"Ishita Gupta",   cls:"Class 10 – B", house:"Lion",   score:"93.7%", attend:99, gender:"F", dob:"2009-04-25", guardian:"Gupta R.", phone:"9876543216" },
+  { id:"STU008", name:"Vikram Suresh",  cls:"Class 9 – A",  house:"Lotus",  score:"92.5%", attend:88, gender:"M", dob:"2010-08-03", guardian:"Suresh K.", phone:"9876543217" },
+  { id:"STU009", name:"Priya Iyer",     cls:"Class 11 – Humanities", house:"Phoenix", score:"91.8%", attend:94, gender:"F", dob:"2008-12-19", guardian:"Iyer S.", phone:"9876543218" },
+  { id:"STU010", name:"Aryan Mehta",    cls:"Class 7 – B",  house:"Eagle",  score:"90.3%", attend:87, gender:"M", dob:"2012-02-28", guardian:"Mehta V.", phone:"9876543219" },
+  { id:"STU011", name:"Sneha Rao",      cls:"Class 12 – Science", house:"Lion",   score:"89.7%", attend:93, gender:"F", dob:"2007-05-11", guardian:"Rao N.", phone:"9876543220" },
+  { id:"STU012", name:"Karthik Shetty", cls:"Class 8 – B",  house:"Lotus",  score:"88.5%", attend:89, gender:"M", dob:"2011-10-07", guardian:"Shetty L.", phone:"9876543221" },
+  { id:"STU013", name:"Pooja Bhat",     cls:"Class 6 – A",  house:"Phoenix", score:"87.4%", attend:96, gender:"F", dob:"2013-03-22", guardian:"Bhat R.", phone:"9876543222" },
+  { id:"STU014", name:"Nikhil Joshi",   cls:"Class 10 – A", house:"Eagle",  score:"86.9%", attend:85, gender:"M", dob:"2009-07-15", guardian:"Joshi K.", phone:"9876543223" },
+  { id:"STU015", name:"Divya Kapoor",   cls:"Class 11 – Commerce", house:"Lion",   score:"86.2%", attend:91, gender:"F", dob:"2008-09-02", guardian:"Kapoor A.", phone:"9876543224" },
+  { id:"STU016", name:"Rohan Das",      cls:"Class 9 – A",  house:"Lotus",  score:"85.7%", attend:82, gender:"M", dob:"2010-04-18", guardian:"Das S.", phone:"9876543225" },
+  { id:"STU017", name:"Anjali Singh",   cls:"Class 7 – A",  house:"Phoenix", score:"85.1%", attend:97, gender:"F", dob:"2012-11-09", guardian:"Singh R.", phone:"9876543226" },
+  { id:"STU018", name:"Sumanth Gowda",  cls:"Class 12 – Humanities", house:"Eagle",  score:"84.6%", attend:90, gender:"M", dob:"2007-01-27", guardian:"Gowda M.", phone:"9876543227" },
+  { id:"STU019", name:"Bhavana Pillai", cls:"Class 6 – B",  house:"Lion",   score:"83.9%", attend:93, gender:"F", dob:"2013-06-14", guardian:"Pillai V.", phone:"9876543228" },
+  { id:"STU020", name:"Jatin Malhotra", cls:"Class 8 – A",  house:"Lotus",  score:"83.3%", attend:88, gender:"M", dob:"2011-08-21", guardian:"Malhotra P.", phone:"9876543229" },
+];
+
+const HOUSE_CLR = { Phoenix:"house-phoenix", Eagle:"house-eagle", Lion:"house-lion", Lotus:"house-lotus" };
+const HOUSE_ICN = { Phoenix:"🦅", Eagle:"🦆", Lion:"🦁", Lotus:"🌸" };
+const AVATAR    = { F:["👧","👩","🧑‍🎓"], M:["👦","👨","🧑‍🎓"] };
+
+function attendClass(a){ return a>=95?"attend-high":a>=85?"attend-med":"attend-low"; }
+
+function renderCard(s){
+  const av = AVATAR[s.gender][Math.floor(Math.random()*3)];
+  return `
+  <div class="student-card" data-name="${s.name.toLowerCase()}" data-id="${s.id.toLowerCase()}" data-class="${s.cls}" data-house="${s.house}">
+    <div class="card-header">
+      <div class="student-avatar ${HOUSE_CLR[s.house]}">${av}</div>
+      <div class="student-info">
+        <h3>${s.name}</h3>
+        <div class="sid">${s.id} · ${HOUSE_ICN[s.house]} ${s.house} House</div>
+      </div>
+    </div>
+    <div class="card-divider"></div>
+    <div class="card-details">
+      <div class="detail-item"><div class="label">Class</div><div class="value">${s.cls}</div></div>
+      <div class="detail-item"><div class="label">Score</div><div class="value" style="color:var(--gold2);">${s.score}</div></div>
+      <div class="detail-item"><div class="label">Guardian</div><div class="value">${s.guardian}</div></div>
+      <div class="detail-item"><div class="label">DOB</div><div class="value">${s.dob}</div></div>
+    </div>
+    <div class="card-footer">
+      <span class="rank-badge">🏆 Top Achiever</span>
+      <span class="attend-pill ${attendClass(s.attend)}">${s.attend}% Attendance</span>
+    </div>
+  </div>`;
+}
+
+function renderAll(list){
+  const grid = document.getElementById('studentGrid');
+  const nr   = document.getElementById('noResults');
+  const rc   = document.getElementById('resultsCount');
+  if(list.length === 0){ grid.innerHTML=''; nr.style.display='block'; rc.textContent='No results'; return; }
+  nr.style.display='none';
+  grid.innerHTML = list.map(renderCard).join('');
+  rc.textContent = `Showing ${list.length} student${list.length!==1?'s':''}`;
+}
+
+function filterStudents(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const c = document.getElementById('classFilter').value;
+  const h = document.getElementById('houseFilter').value;
+  const filtered = STUDENTS.filter(s => {
+    const matchQ = !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q);
+    const matchC = !c || s.cls.includes(c.replace('Class ','').replace('class ',''));
+    const matchH = !h || s.house === h;
+    return matchQ && matchC && matchH;
+  });
+  renderAll(filtered);
+}
+
+renderAll(STUDENTS);
+</script>
+{% endblock %}

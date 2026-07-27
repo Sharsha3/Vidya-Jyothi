@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% block title %}Academics – Vidya Jyothi Public School{% endblock %}
+
+{% block extra_head %}
+<style>
+  .page-hero {
+    padding: 6rem 2rem 4rem; text-align: center; position: relative; overflow: hidden;
+  }
+  .page-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(245,158,11,0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .breadcrumb { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+  .breadcrumb a { color: var(--violet); text-decoration: none; }
+
+  /* Class tabs */
+  .tab-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .tab-btn {
+    padding: 0.55rem 1.2rem; border-radius: 50px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass); color: var(--text-muted);
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    transition: all 0.25s; font-family: 'Outfit', sans-serif;
+  }
+  .tab-btn:hover, .tab-btn.active { background: rgba(99,102,241,0.2); border-color: var(--violet); color: white; }
+
+  /* Subject cards */
+  .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+  .subject-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 18px; padding: 1.5rem;
+    backdrop-filter: blur(20px); text-align: center;
+    transition: all 0.3s ease; cursor: default;
+  }
+  .subject-card:hover { transform: translateY(-4px); border-color: rgba(99,102,241,0.35); box-shadow: 0 16px 40px rgba(99,102,241,0.15); }
+  .subject-card .s-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+  .subject-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .subject-card p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+
+  /* Stream cards */
+  .stream-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .stream-card {
+    border-radius: 22px; padding: 2rem;
+    position: relative; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.35s ease;
+  }
+  .stream-card:hover { transform: translateY(-5px); box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+  .stream-sci { background: linear-gradient(135deg, rgba(20,184,166,0.12), rgba(56,189,248,0.08)); }
+  .stream-com { background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(234,179,8,0.08)); }
+  .stream-hum { background: linear-gradient(135deg, rgba(244,63,94,0.12), rgba(168,85,247,0.08)); }
+  .stream-card .s-tag { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 1rem; }
+  .stream-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .stream-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.25rem; }
+  .stream-subjects { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .ss-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 50px; padding: 0.25rem 0.7rem; font-size: 0.75rem; }
+
+  /* Timetable */
+  .timetable-wrap { overflow-x: auto; margin-top: 2rem; }
+  .timetable { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .timetable th { background: rgba(99,102,241,0.2); border: 1px solid var(--glass-border); padding: 0.85rem 1rem; text-align: center; font-weight: 700; color: var(--violet); }
+  .timetable td { border: 1px solid var(--glass-border); padding: 0.75rem 1rem; text-align: center; color: var(--text-muted); }
+  .timetable tr { transition: background 0.2s; }
+  .timetable tr:hover td { background: rgba(99,102,241,0.07); color: white; }
+  .timetable td:first-child { font-weight: 700; color: var(--gold2); }
+  .period-break { background: rgba(245,158,11,0.08); color: var(--gold2) !important; font-style: italic; }
+
+  /* Achievements */
+  .achieve-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .achieve-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 18px; padding: 1.75rem;
+    backdrop-filter: blur(20px); display: flex; gap: 1rem; align-items: flex-start;
+    transition: all 0.3s ease;
+  }
+  .achieve-card:hover { transform: translateY(-4px); border-color: rgba(245,158,11,0.3); box-shadow: 0 16px 40px rgba(245,158,11,0.1); }
+  .achieve-icon { font-size: 1.8rem; flex-shrink: 0; }
+  .achieve-card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .achieve-card p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+  .achieve-year { font-size: 0.72rem; font-weight: 700; color: var(--gold2); letter-spacing: 1px; margin-bottom: 0.3rem; }
+
+  /* Result stats */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+  .result-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 18px; padding: 1.5rem; text-align: center; backdrop-filter: blur(20px); }
+  .result-card .pct { font-size: 2.5rem; font-weight: 800; }
+  .result-card h4 { font-size: 1rem; font-weight: 700; margin: 0.25rem 0; }
+  .result-card p { font-size: 0.8rem; color: var(--text-muted); }
+  .progress-ring { width: 100px; height: 100px; margin: 0 auto 1rem; position: relative; }
+  .progress-ring svg { transform: rotate(-90deg); }
+  .progress-ring .bg-ring { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 6; }
+  .progress-ring .fg-ring { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 283; transition: stroke-dashoffset 1.5s ease; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-hero">
+  <div class="breadcrumb">
+    <a href="/">Home</a><i class="fas fa-chevron-right" style="font-size:0.65rem;"></i><span>Academics</span>
+  </div>
+  <div class="section-label">Knowledge Hub</div>
+  <h1 class="section-title">Academic <span>Excellence</span></h1>
+  <p class="section-desc" style="margin:0 auto;">Your academic journey, from kindergarten to Class 12 — guided, structured, and inspiring.</p>
+</div>
+
+<!-- STREAMS FOR HIGHER SECONDARY -->
+<section style="padding: 2rem 2rem 5rem;">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Classes 11 & 12</div>
+      <h2 class="section-title">Choose Your <span>Stream</span></h2>
+      <p class="section-desc">We offer three specialized streams for Higher Secondary, letting students pursue their passion.</p>
+    </div>
+    <div class="stream-grid">
+      <div class="stream-card stream-sci fade-up">
+        <span class="s-tag" style="background:rgba(20,184,166,0.2);color:#2dd4bf;">Science</span>
+        <h3>🔬 Science Stream</h3>
+        <p>Ideal for aspiring engineers, doctors, and researchers. Strong focus on STEM with hands-on lab work.</p>
+        <div class="stream-subjects">
+          <span class="ss-pill">Physics</span><span class="ss-pill">Chemistry</span><span class="ss-pill">Biology</span><span class="ss-pill">Mathematics</span><span class="ss-pill">Computer Sci</span>
+        </div>
+      </div>
+      <div class="stream-card stream-com fade-up">
+        <span class="s-tag" style="background:rgba(245,158,11,0.2);color:var(--gold2);">Commerce</span>
+        <h3>📊 Commerce Stream</h3>
+        <p>For future accountants, entrepreneurs, and business leaders. Blend of finance, law, and management.</p>
+        <div class="stream-subjects">
+          <span class="ss-pill">Accountancy</span><span class="ss-pill">Business Studies</span><span class="ss-pill">Economics</span><span class="ss-pill">Mathematics</span><span class="ss-pill">Informatics</span>
+        </div>
+      </div>
+      <div class="stream-card stream-hum fade-up">
+        <span class="s-tag" style="background:rgba(244,63,94,0.2);color:#fb7185;">Humanities</span>
+        <h3>🏛 Humanities Stream</h3>
+        <p>Excellence in arts, social sciences, language, and law. For creative minds and critical thinkers.</p>
+        <div class="stream-subjects">
+          <span class="ss-pill">History</span><span class="ss-pill">Political Sci</span><span class="ss-pill">Psychology</span><span class="ss-pill">Geography</span><span class="ss-pill">English Lit</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLASS-WISE SUBJECTS -->
+<section style="padding: 2rem 2rem 5rem;">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Curriculum</div>
+      <h2 class="section-title">Subjects by <span>Class</span></h2>
+      <p class="section-desc">Select a class level to explore subjects offered at that stage.</p>
+    </div>
+    <div style="margin-top: 2rem;">
+      <div class="tab-bar fade-up" id="classTabs">
+        <button class="tab-btn active" onclick="showClass('primary')">Primary (1–5)</button>
+        <button class="tab-btn" onclick="showClass('middle')">Middle (6–8)</button>
+        <button class="tab-btn" onclick="showClass('secondary')">Secondary (9–10)</button>
+        <button class="tab-btn" onclick="showClass('senior')">Sr. Secondary (11–12)</button>
+      </div>
+      <div id="primary" class="subjects-grid class-panel">
+        <div class="subject-card"><div class="s-icon">📖</div><h4>English Language</h4><p>Reading, writing, and grammar fundamentals</p></div>
+        <div class="subject-card"><div class="s-icon">📐</div><h4>Mathematics</h4><p>Arithmetic, shapes, patterns, and logic</p></div>
+        <div class="subject-card"><div class="s-icon">🌍</div><h4>Environmental Studies</h4><p>Nature, community, and basic science</p></div>
+        <div class="subject-card"><div class="s-icon">🖼</div><h4>Art & Craft</h4><p>Creativity through colours, clay, and craft</p></div>
+        <div class="subject-card"><div class="s-icon">🎵</div><h4>Music</h4><p>Rhythm, rhyme, and basic music theory</p></div>
+        <div class="subject-card"><div class="s-icon">🏃</div><h4>Physical Education</h4><p>Games, fitness, and team sports</p></div>
+        <div class="subject-card"><div class="s-icon">💻</div><h4>Computer Basics</h4><p>Introduction to computers and the internet</p></div>
+        <div class="subject-card"><div class="s-icon">🙏</div><h4>Moral Science</h4><p>Values, stories, and character building</p></div>
+      </div>
+      <div id="middle" class="subjects-grid class-panel" style="display:none;">
+        <div class="subject-card"><div class="s-icon">📝</div><h4>English</h4><p>Literature, grammar, and composition</p></div>
+        <div class="subject-card"><div class="s-icon">📐</div><h4>Mathematics</h4><p>Algebra, geometry, and statistics</p></div>
+        <div class="subject-card"><div class="s-icon">🔬</div><h4>Science</h4><p>Physics, chemistry, and biology concepts</p></div>
+        <div class="subject-card"><div class="s-icon">🗺</div><h4>Social Science</h4><p>History, geography, and civics</p></div>
+        <div class="subject-card"><div class="s-icon">💻</div><h4>Computer Science</h4><p>Programming basics and IT tools</p></div>
+        <div class="subject-card"><div class="s-icon">🌐</div><h4>Second Language</h4><p>Hindi / Kannada / Sanskrit (choice)</p></div>
+        <div class="subject-card"><div class="s-icon">🎨</div><h4>Arts & Activities</h4><p>Drawing, craft, music, and dance</p></div>
+        <div class="subject-card"><div class="s-icon">🤖</div><h4>Robotics (Elective)</h4><p>Basic coding and robotics kits</p></div>
+      </div>
+      <div id="secondary" class="subjects-grid class-panel" style="display:none;">
+        <div class="subject-card"><div class="s-icon">⚛️</div><h4>Science</h4><p>Advanced Physics, Chemistry, Biology</p></div>
+        <div class="subject-card"><div class="s-icon">📊</div><h4>Mathematics</h4><p>Trigonometry, calculus intro, probability</p></div>
+        <div class="subject-card"><div class="s-icon">🌏</div><h4>Social Science</h4><p>Modern history, politics, economics</p></div>
+        <div class="subject-card"><div class="s-icon">📚</div><h4>English</h4><p>First Flight, Footprints, and writing</p></div>
+        <div class="subject-card"><div class="s-icon">💬</div><h4>Hindi/Sanskrit</h4><p>Grammar, poetry, and prose</p></div>
+        <div class="subject-card"><div class="s-icon">💻</div><h4>Information Tech</h4><p>MS Office, web basics, Python intro</p></div>
+      </div>
+      <div id="senior" class="subjects-grid class-panel" style="display:none;">
+        <div class="subject-card"><div class="s-icon">⚡</div><h4>Physics</h4><p>Mechanics, electrodynamics, modern physics</p></div>
+        <div class="subject-card"><div class="s-icon">🧪</div><h4>Chemistry</h4><p>Organic, inorganic, and physical chemistry</p></div>
+        <div class="subject-card"><div class="s-icon">🧬</div><h4>Biology</h4><p>Genetics, ecology, human physiology</p></div>
+        <div class="subject-card"><div class="s-icon">∫</div><h4>Mathematics</h4><p>Calculus, matrices, complex numbers</p></div>
+        <div class="subject-card"><div class="s-icon">💻</div><h4>Computer Science</h4><p>Python, DBMS, networks, algorithms</p></div>
+        <div class="subject-card"><div class="s-icon">🤖</div><h4>AI & Robotics</h4><p>Machine learning intro, Arduino, IoT</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMETABLE -->
+<section style="padding: 2rem 2rem 5rem;">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Daily Schedule</div>
+      <h2 class="section-title">School <span>Timetable</span></h2>
+      <p class="section-desc">A well-structured day ensures balanced academic and co-curricular learning.</p>
+    </div>
+    <div class="timetable-wrap fade-up">
+      <table class="timetable">
+        <thead>
+          <tr>
+            <th>Period</th>
+            <th>Monday</th>
+            <th>Tuesday</th>
+            <th>Wednesday</th>
+            <th>Thursday</th>
+            <th>Friday</th>
+            <th>Saturday</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>8:00 – 8:30</td><td colspan="6" class="period-break">🙏 Morning Assembly & Prayer</td></tr>
+          <tr><td>8:30 – 9:20</td><td>Mathematics</td><td>English</td><td>Science</td><td>Mathematics</td><td>Social Sci</td><td>Computer</td></tr>
+          <tr><td>9:20 – 10:10</td><td>Science</td><td>Mathematics</td><td>English</td><td>Science</td><td>Mathematics</td><td>AI / Robotics</td></tr>
+          <tr><td>10:10 – 10:30</td><td colspan="6" class="period-break">☕ Short Break</td></tr>
+          <tr><td>10:30 – 11:20</td><td>Hindi/Sanskrit</td><td>Social Sci</td><td>Mathematics</td><td>English</td><td>Hindi/Sanskrit</td><td>Library</td></tr>
+          <tr><td>11:20 – 12:10</td><td>Computer</td><td>Art / Music</td><td>Social Sci</td><td>Computer</td><td>Science</td><td>Sports</td></tr>
+          <tr><td>12:10 – 1:00</td><td colspan="6" class="period-break">🍱 Lunch Break</td></tr>
+          <tr><td>1:00 – 1:50</td><td>Social Sci</td><td>Hindi / Sanskrit</td><td>Art / Craft</td><td>Social Sci</td><td>English</td><td>—</td></tr>
+          <tr><td>1:50 – 2:40</td><td>Physical Ed</td><td>Science</td><td>Hindi / Sanskrit</td><td>Art / Music</td><td>Physical Ed</td><td>—</td></tr>
+          <tr><td>2:40 – 3:00</td><td colspan="6" class="period-break">📢 Announcements & Dismissal</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- BOARD RESULTS -->
+<section style="padding: 2rem 2rem 5rem;">
+  <div class="container">
+    <div class="text-center fade-up">
+      <div class="section-label">Board Results</div>
+      <h2 class="section-title">Academic <span>Performance</span></h2>
+      <p class="section-desc">Consistently outstanding results across all board examinations.</p>
+    </div>
+    <div class="result-grid" style="margin-top: 2.5rem;">
+      <div class="result-card fade-up">
+        <div class="progress-ring">
+          <svg viewBox="0 0 100 100" width="100" height="100">
+            <circle class="bg-ring" cx="50" cy="50" r="45"/>
+            <circle class="fg-ring" cx="50" cy="50" r="45" stroke="var(--green)" style="stroke-dashoffset: 17;" />
+          </svg>
+        </div>
+        <div class="pct" style="color:var(--green);">9.4</div>
+        <h4>Class 10 – Avg CGPA</h4>
+        <p>2024 CBSE Board Results</p>
+      </div>
+      <div class="result-card fade-up">
+        <div class="progress-ring">
+          <svg viewBox="0 0 100 100" width="100" height="100">
+            <circle class="bg-ring" cx="50" cy="50" r="45"/>
+            <circle class="fg-ring" cx="50" cy="50" r="45" stroke="var(--violet)" style="stroke-dashoffset: 28;" />
+          </svg>
+        </div>
+        <div class="pct" style="color:var(--violet);">91%</div>
+        <h4>Class 12 – Avg Score</h4>
+        <p>2024 CBSE Sr. Board Results</p>
+      </div>
+      <div class="result-card fade-up">
+        <div class="progress-ring">
+          <svg viewBox="0 0 100 100" width="100" height="100">
+            <circle class="bg-ring" cx="50" cy="50" r="45"/>
+            <circle class="fg-ring" cx="50" cy="50" r="45" stroke="var(--gold2)" style="stroke-dashoffset: 4;" />
+          </svg>
+        </div>
+        <div class="pct" style="color:var(--gold2);">98.6%</div>
+        <h4>Overall Pass Rate</h4>
+        <p>Across all classes, 2024</p>
+      </div>
+      <div class="result-card fade-up">
+        <div class="progress-ring">
+          <svg viewBox="0 0 100 100" width="100" height="100">
+            <circle class="bg-ring" cx="50" cy="50" r="45"/>
+            <circle class="fg-ring" cx="50" cy="50" r="45" stroke="var(--teal)" style="stroke-dashoffset: 68;" />
+          </svg>
+        </div>
+        <div class="pct" style="color:var(--teal);">76%</div>
+        <h4>Distinction Rate</h4>
+        <p>Students with 90%+ marks</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section style="padding: 2rem 2rem 5rem;">
+  <div class="container">
+    <div class="text-center fade-up">
+      <div class="section-label">Pride & Glory</div>
+      <h2 class="section-title">Our <span>Achievements</span></h2>
+    </div>
+    <div class="achieve-grid">
+      <div class="achieve-card fade-up"><div class="achieve-icon">🥇</div><div><div class="achieve-year">2024</div><h4>State Rank 1 – Mathematics Olympiad</h4><p>Ananya Krishnan, Class 10, secured All-India Rank 3.</p></div></div>
+      <div class="achieve-card fade-up"><div class="achieve-icon">🏆</div><div><div class="achieve-year">2024</div><h4>National Science Fair Winner</h4><p>Team of 4 students won first place at New Delhi Science Fair.</p></div></div>
+      <div class="achieve-card fade-up"><div class="achieve-icon">🎭</div><div><div class="achieve-year">2023</div><h4>Best School – Cultural Fest</h4><p>Awarded Best School Trophy at State-Level Kala Utsav 2023.</p></div></div>
+      <div class="achieve-card fade-up"><div class="achieve-icon">⚽</div><div><div class="achieve-year">2023</div><h4>District Football Champions</h4><p>School team claimed the district championship trophy for 3rd consecutive year.</p></div></div>
+      <div class="achieve-card fade-up"><div class="achieve-icon">🤖</div><div><div class="achieve-year">2024</div><h4>IIT Robotics Competition – Runners Up</h4><p>Our robotics club represented school at IIT Bombay TechFest 2024.</p></div></div>
+      <div class="achieve-card fade-up"><div class="achieve-icon">📜</div><div><div class="achieve-year">2023</div><h4>Best CBSE School Award</h4><p>Recognized as Best CBSE Affiliated School in South Zone by CBSE regional office.</p></div></div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function showClass(id) {
+    document.querySelectorAll('.class-panel').forEach(p => p.style.display = 'none');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).style.display = 'grid';
+    event.target.classList.add('active');
+  }
+</script>
+{% endblock %}
